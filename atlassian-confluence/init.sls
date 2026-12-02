@@ -225,6 +225,39 @@ confluence-home:
     - use:
       - file: confluence-dir
 
+# UPM app signature check refuses upmconfig if the Confluence user owns or can write it
+confluence-upmconfig:
+  file.directory:
+    - name: {{ confluence.dirs.home }}/upmconfig
+    - user: root
+    - group: root
+    - mode: 755
+    - require:
+      - file: confluence-home
+
+confluence-upmconfig-truststore:
+  file.directory:
+    - name: {{ confluence.dirs.home }}/upmconfig/truststore
+    - user: root
+    - group: root
+    - mode: 755
+    - require:
+      - file: confluence-upmconfig
+
+confluence-upmconfig-properties:
+  file.managed:
+    - name: {{ confluence.dirs.home }}/upmconfig/upm.properties
+    - user: root
+    - group: root
+    - mode: 644
+    - contents: |
+        atlassian.upm.signature.check.disabled=true
+        atlassian.upm.signature.check.marketplace.disabled=true
+    - require:
+      - file: confluence-upmconfig-truststore
+    - watch_in:
+      - service: confluence
+
 confluence-extractdir:
   file.directory:
     - name: {{ confluence.dirs.extract }}
